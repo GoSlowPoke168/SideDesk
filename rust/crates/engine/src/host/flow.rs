@@ -90,11 +90,6 @@ impl Flow {
         self.phase == Phase::Connected
     }
 
-    /// Nothing of the session is there yet that would have to be signed out.
-    pub fn is_asking(&self) -> bool {
-        self.phase == Phase::Asking && self.logged_in.is_none()
-    }
-
     pub fn hear(&mut self, sign: Sign, now: i64, has_session: bool) -> Vec<Step> {
         if self.phase == Phase::Over {
             return Vec::new();

@@ -17,8 +17,8 @@ A host counts as alive when `pid` is a running process whose name starts with `S
 - Its window is as large as the session's screen, invisible (alpha 0), click-through, never active, not in the taskbar, and must never be minimized, or Windows stops drawing the session. `sidedesk_win::host_window` is that window; the Linux engine uses it too (`linux/live.rs`).
 - **`SideDesk.View`** (a name for `RegisterWindowMessage`): the app sends it to the window in `hwnd` when it starts or stops showing it live. wParam is the app's own window, lParam 1 for start and 0 for stop; there is no answer. The app shows it as a DWM thumbnail, and Windows only draws a window that overlaps the screen. So while there is a viewer, it lies at 0,0 behind all other windows, and otherwise off the screen. A viewer whose window is gone doesn't count. Windows limits the size of windows to that of the screen, unless `SWP_NOSENDCHANGING` is used.
 - After the engine's window changed its size or the scaling, the control draws at a wrong size until it is resized once more; check that its child window `UIMainClass` has the right size.
-- Tray icon (icon of the program): tooltip "Agent desktop is on"; menu "Open SideDesk" (only when `..\SideDesk.exe` exists) and "Turn off agent desktop".
-- Closing the window from outside doesn't end it. Only the tray menu, the app and a sign-out do.
+- No tray icon: the app has one.
+- Closing the window from outside doesn't end it. Only the app and a sign-out do.
 
 ### Signing in
 

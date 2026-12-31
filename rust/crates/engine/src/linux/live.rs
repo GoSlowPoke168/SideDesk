@@ -106,7 +106,7 @@ impl Loop {
                         }
                     }
                 }
-                Message::DisplayChanged | Message::Control(_) | Message::TrayMenu => {}
+                Message::DisplayChanged | Message::Control(_) => {}
             }
             self.place();
         }

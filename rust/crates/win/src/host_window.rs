@@ -2,7 +2,7 @@
 //! taskbar. One per process; it belongs to the thread that made it, and only `Waker` is for others.
 
 use crate::rdp::Event;
-use crate::{Point, Rect, Size, Window, hands_off};
+use crate::{Point, Rect, Size, Window};
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -11,13 +11,11 @@ use windows::Win32::Graphics::Gdi::{
     PAINTSTRUCT, SRCCOPY, StretchDIBits,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Shell::{NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW, Shell_NotifyIconW};
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{Error, HSTRING, PCWSTR, Result, w};
+use windows::core::{Error, Result, w};
 
 const WOKEN: u32 = WM_APP + 1;
 const CONTROL: u32 = WM_APP + 2;
-const TRAY: u32 = WM_APP + 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Message {
@@ -32,8 +30,6 @@ pub enum Message {
     DisplayChanged,
     /// From `Waker::control`.
     Control(Event),
-    /// The icon beside the clock was clicked.
-    TrayMenu,
 }
 
 type Painter = Box<dyn Fn(&Canvas, Rect)>;
@@ -44,8 +40,7 @@ thread_local! {
     static MESSAGES: RefCell<VecDeque<Message>> = const { RefCell::new(VecDeque::new()) };
     static PAINTER: RefCell<Option<Painter>> = const { RefCell::new(None) };
     static FAREWELL: RefCell<Option<Farewell>> = const { RefCell::new(None) };
-    static ICON: RefCell<Option<NOTIFYICONDATAW>> = const { RefCell::new(None) };
-    static NAMED: Cell<(u32, u32)> = const { Cell::new((0, 0)) };
+    static VIEW: Cell<u32> = const { Cell::new(0) };
 }
 
 /// Can be kept and used by any thread.
@@ -104,7 +99,7 @@ impl HostWindow {
     pub fn new(size: Size) -> Result<HostWindow> {
         // SAFETY: the class, the window and its timer belong to this thread; the strings are constants.
         unsafe {
-            NAMED.set((RegisterWindowMessageW(w!("SideDesk.View")), RegisterWindowMessageW(w!("TaskbarCreated"))));
+            VIEW.set(RegisterWindowMessageW(w!("SideDesk.View")));
             let module = GetModuleHandleW(None)?.into();
             let class = WNDCLASSW { lpfnWndProc: Some(procedure), hInstance: module, lpszClassName: w!("SideDesk.Host"), ..Default::default() };
             RegisterClassW(&class);
@@ -265,7 +260,7 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         // SAFETY: an empty message to our own window.
         unsafe { _ = PostMessageW(Some(window), WM_NULL, WPARAM(0), LPARAM(0)) };
     };
-    let (view, taskbar) = NAMED.get();
+    let view = VIEW.get();
     match message {
         WM_PAINT => {
             paint(window);
@@ -274,7 +269,7 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         WM_ERASEBKGND => return LRESULT(1),
         WM_MOUSEACTIVATE => return LRESULT(MA_NOACTIVATE as isize),
         WM_NCHITTEST => return LRESULT(HTTRANSPARENT as isize),
-        // Only the tray menu, the app and a sign-out end it.
+        // Only the app and a sign-out end it.
         WM_CLOSE => return LRESULT(0),
         WM_SYSCOMMAND if wparam.0 & 0xfff0 == SC_MINIMIZE as usize => return LRESULT(0),
         WM_ENDSESSION if wparam.0 != 0 => {
@@ -292,15 +287,7 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         },
         WOKEN => tell(Message::Woken),
         CONTROL => _ = unpack(wparam.0, lparam.0 as i32).map(|event| tell(Message::Control(event))),
-        TRAY if matches!(lparam.0 as u32, WM_LBUTTONUP | WM_RBUTTONUP) => tell(Message::TrayMenu),
         _ if message != 0 && message == view => tell(Message::Viewer(Window(wparam.0 as isize), lparam.0 != 0)),
-        // The shell was started again and has forgotten the icon.
-        _ if message != 0 && message == taskbar => {
-            if let Some(icon) = ICON.with_borrow(|icon| *icon) {
-                // SAFETY: the structure lives through the call.
-                unsafe { _ = Shell_NotifyIconW(NIM_ADD, &icon) };
-            }
-        }
         _ => {}
     }
     // SAFETY: the arguments are the ones Windows gave.
@@ -319,67 +306,6 @@ fn paint(window: HWND) {
     });
     // SAFETY: pairs with BeginPaint.
     unsafe { _ = EndPaint(window, &info) };
-}
-
-/// The program's icon beside the clock, until it is dropped.
-pub struct Tray(HWND);
-
-impl Tray {
-    pub fn new(window: &HostWindow, tip: &str) -> Tray {
-        let mut icon = NOTIFYICONDATAW {
-            cbSize: size_of::<NOTIFYICONDATAW>() as u32,
-            hWnd: window.0,
-            uID: 1,
-            uFlags: NIF_MESSAGE | NIF_ICON | NIF_TIP,
-            uCallbackMessage: TRAY,
-            ..Default::default()
-        };
-        // The last place stays zero.
-        for (place, unit) in icon.szTip.iter_mut().take(127).zip(tip.encode_utf16()) {
-            *place = unit;
-        }
-        // SAFETY: the icon with the number 1 is in the program's resources; the structure lives through the call.
-        unsafe {
-            let module = GetModuleHandleW(None).unwrap_or_default().into();
-            let size = GetSystemMetrics(SM_CXSMICON);
-            let load = |from, name: PCWSTR| LoadImageW(from, name, IMAGE_ICON, size, size, LR_DEFAULTCOLOR);
-            if let Ok(image) = load(Some(module), PCWSTR(std::ptr::without_provenance(1))) {
-                icon.hIcon = HICON(image.0);
-            }
-            ICON.set(Some(icon));
-            _ = Shell_NotifyIconW(NIM_ADD, &icon);
-        }
-        Tray(window.0)
-    }
-
-    /// Shows a menu at the pointer and waits for the user's choice.
-    pub fn choose(&self, items: &[&str]) -> Option<usize> {
-        if hands_off() {
-            return None;
-        }
-        // SAFETY: the menu is destroyed after its only use; the texts live through the calls.
-        unsafe {
-            let menu = CreatePopupMenu().ok()?;
-            for (number, item) in items.iter().enumerate() {
-                _ = AppendMenuW(menu, MF_STRING, number + 1, &HSTRING::from(*item));
-            }
-            let at = crate::input::pointer().unwrap_or_default();
-            // Otherwise the menu stays open when the user clicks elsewhere.
-            _ = SetForegroundWindow(self.0);
-            let chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, at.x, at.y, None, self.0, None);
-            _ = DestroyMenu(menu);
-            usize::try_from(chosen.0).ok()?.checked_sub(1)
-        }
-    }
-}
-
-impl Drop for Tray {
-    fn drop(&mut self) {
-        if let Some(icon) = ICON.take() {
-            // SAFETY: the structure lives through the call.
-            unsafe { _ = Shell_NotifyIconW(NIM_DELETE, &icon) };
-        }
-    }
 }
 
 #[cfg(test)]

@@ -199,7 +199,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sidedesk-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "serde_core",
@@ -210,7 +210,7 @@ dependencies = [
 
 [[package]]
 name = "sidedesk-engine"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "embed-resource",
@@ -223,7 +223,7 @@ dependencies = [
 
 [[package]]
 name = "sidedesk-shared"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde_json",
  "sidedesk-win",
@@ -231,7 +231,7 @@ dependencies = [
 
 [[package]]
 name = "sidedesk-win"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "windows",
  "windows-core",

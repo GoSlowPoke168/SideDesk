@@ -8,18 +8,16 @@ use flow::{Flow, Proof, Sign, Step};
 use serde_json::json;
 use sidedesk_shared::autostart::Entries;
 use sidedesk_shared::client::{self, AgentClient};
-use sidedesk_shared::desktop::Desktop;
 use sidedesk_shared::secret_box::Login;
 use sidedesk_shared::state::Problem;
 use sidedesk_shared::{Json, idle_memory, sharpness, state, tiling};
 use sidedesk_win::clock::{sleep, ticks};
-use sidedesk_win::detached;
-use sidedesk_win::host_window::{self, HostWindow, Message, Tray, Waker};
+use sidedesk_win::host_window::{self, HostWindow, Message, Waker};
 use sidedesk_win::rdp::{self, Event, RdpControl};
 use sidedesk_win::registry::{self, Hive};
 use sidedesk_win::{Size, Window, mutex, process, screen, wts};
 use sign_in::Outcome;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
@@ -86,13 +84,9 @@ pub fn run() -> i32 {
             return 1;
         }
     };
-    let tray = Tray::new(&host.window, "Agent desktop is on");
     idle_memory::watch_self();
     while !host.is_over {
-        match host_window::next() {
-            Message::TrayMenu => host.menu(&tray),
-            message => host.hear(message),
-        }
+        host.hear(host_window::next());
     }
     i32::from(matches!(host.said, Some(("error", _))))
 }
@@ -169,7 +163,6 @@ impl Host {
                     self.read(heard);
                 }
             }
-            Message::TrayMenu => {}
         }
     }
 
@@ -259,24 +252,6 @@ impl Host {
     fn place(&self) {
         self.window.place(!self.viewers.is_empty(), self.size);
     }
-
-    fn menu(&mut self, tray: &Tray) {
-        const OPEN: &str = "Open SideDesk";
-        let app = app_beside(&self.engine);
-        let items: Vec<&str> = app.iter().map(|_| OPEN).chain(["Turn off agent desktop"]).collect();
-        match tray.choose(&items).map(|chosen| items[chosen]) {
-            Some(OPEN) => _ = app.map(|app| detached::start(&app, "")),
-            Some(_) if self.flow.is_asking() && wts::child_session().is_none() => self.hear(Message::Close),
-            // The session's end then ends this program.
-            Some(_) => _ = thread::spawn(|| Desktop::default().down()),
-            None => {}
-        }
-    }
-}
-
-fn app_beside(engine: &Path) -> Option<PathBuf> {
-    let app = engine.parent()?.parent()?.join("SideDesk.exe");
-    app.is_file().then_some(app)
 }
 
 /// Windows numbers sessions anew after each start and would skip the start entries in one whose number has a note.
