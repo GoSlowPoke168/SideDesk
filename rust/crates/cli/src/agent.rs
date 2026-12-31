@@ -364,6 +364,7 @@ impl Agent {
     }
 
     fn launch_and_look(&mut self, ask: &Json) -> Done<Reply> {
+        let ask = &self.go_where_it_says(ask)?;
         let desk = self.desk.clone();
         let (shown, notice) = match self.launch(&desk, ask, false)? {
             Launched::NotDone(not) => return Ok(Reply::text(not.notice)),
@@ -407,7 +408,8 @@ impl Agent {
     }
 
     fn steps(&mut self, steps: &[Action]) -> Done<Reply> {
-        if self.desk == WINDOWS
+        let desk = |step: &Action| if let Action::Ask(ask) = step { words(ask, "desktop") } else { None };
+        if steps.first().and_then(desk).map_or(self.desk == WINDOWS, |to| to == "windows")
             && let Some(why) = action::refusal(steps)
         {
             return Err(Trouble::Said(why));
@@ -419,7 +421,7 @@ impl Agent {
                 let text = format!("{} seconds are over, so this stopped here. {}", STEPS_LIMIT.as_secs(), so_far(at, all, false));
                 return self.last_picture(Reply::text(hints.after(text)));
             }
-            match self.step(step, at, &mut hints) {
+            match self.step(step, at, at + 1 == all, &mut hints) {
                 // The next one would go to whatever window is there instead.
                 Ok(None) if hints.no_window && at + 1 < all => {
                     let text = format!("Stopped after step {}, because its window is still to come. {}", at + 1, so_far(at + 1, all, false));
@@ -469,7 +471,7 @@ impl Agent {
     }
 
     /// None when it was done.
-    fn step(&mut self, step: &Action, at: usize, hints: &mut Hints) -> Done<Option<NotDone>> {
+    fn step(&mut self, step: &Action, at: usize, is_last: bool, hints: &mut Hints) -> Done<Option<NotDone>> {
         let ask = match step {
             Action::Ask(ask) => ask,
             Action::Wait(ms) => return if self.calls.sleep(Duration::from_millis(*ms)) { Ok(None) } else { Err(Trouble::Stopped) },
@@ -481,6 +483,7 @@ impl Agent {
         };
         let (launches, restarts) = (words(ask, "op").as_deref() == Some("launch"), self.restarts);
         let notice = if launches {
+            let ask = &self.go_where_it_says(ask)?;
             let desk = self.desk.clone();
             match self.launch(&desk, ask, false)? {
                 Launched::NotDone(not) => return Ok(Some(not)),
@@ -512,7 +515,10 @@ impl Agent {
             return anew();
         }
         let restarts = self.restarts;
-        self.rest(STEP_RESTS_MS)?;
+        // What is typed waits in line with what comes next.
+        if is_last || words(ask, "op").as_deref() != Some("type") {
+            self.rest(STEP_RESTS_MS)?;
+        }
         if self.restarts != restarts { anew() } else { Ok(None) }
     }
 
@@ -536,6 +542,18 @@ impl Agent {
     }
 
     // Several desktops.
+
+    /// Goes to the desktop that a launch names. The engine isn't told about it.
+    fn go_where_it_says(&mut self, launch: &Json) -> Done<Json> {
+        let mut ask = launch.clone();
+        let moved = match ask.remove("desktop") {
+            Some(to) if to == "windows" => self.switch_to_windows(),
+            // One of several Linux systems may have been chosen before.
+            Some(_) if self.desk == WINDOWS => self.switch_to_linux(None),
+            _ => return Ok(ask),
+        };
+        if moved.failed { Err(Trouble::Said(moved.text)) } else { Ok(ask) }
+    }
 
     fn switch_to_windows(&mut self) -> Reply {
         if self.is_on(WINDOWS) {
@@ -592,7 +610,7 @@ impl Agent {
         if self.desk != WINDOWS {
             return linux_desktop::OFF.replacen("Linux", &self.desk, 1);
         }
-        let linux = if self.linux_on().is_empty() { "" } else { " Linux is on: for a Linux program, call switch_desktop." };
+        let linux = if self.linux_on().is_empty() { "" } else { " Linux is on: for a Linux program, set desktop to linux in launch." };
         format!("{WINDOWS_OFF}{linux}")
     }
 

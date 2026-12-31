@@ -64,7 +64,7 @@ Without a name, the errors of `--linux` and `down linux` are `Linux is off, and 
 
 The description of `switch_desktop` (`f9b7a07`): `Only for Linux programs (WSL): switch to linux before you open or test one, and all other tools then work on a Linux desktop until you switch back. What you have open on the other desktop stays open.`
 
-The `instructions` in the answer to `initialize` end with `It is a Windows desktop; for a Linux program, call switch_desktop first.` (`f9b7a07`).
+The `instructions` in the answer to `initialize` end with `It is a Windows desktop; for a Linux program, set desktop to linux in launch.` (`f9b7a07`).
 
 What `switch_desktop` answers (`e018166`):
 
@@ -78,7 +78,7 @@ What `switch_desktop` answers (`e018166`):
 
 - The errors, and the one for Windows being off, end with ` Your tools still work on the Windows desktop.` or ` Your tools still work on <distro>.` when the current desktop is on.
 - Any tool on a Linux that is off answers with the text above and the distro's name in place of `Linux` (`e018166`).
-- Any tool on Windows while that is off and a Linux is on adds ` Linux is on: for a Linux program, call switch_desktop.` to its usual text (`e018166`).
+- Any tool on Windows while that is off and a Linux is on adds ` Linux is on: for a Linux program, set desktop to linux in launch.` to its usual text (`e018166`).
 
 The MCP server sends `agentChat` and `agentFolder` with each call (`e018166`). The id must match `^[A-Za-z0-9][\w-]{0,99}$`, otherwise it is null.
 

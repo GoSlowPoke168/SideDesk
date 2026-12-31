@@ -39,4 +39,4 @@ Called alone, `click`, `type`, `key` and the like answer with one line and no pi
 
 - Long text, and on Linux any with accents or other scripts: `clipboard_write`, then `ctrl+v`. To read exactly: `ctrl+a ctrl+c`, then `clipboard_read`. The user's clipboard is a different one.
 - A window is hidden behind another: `list_windows` finds it.
-- A Linux program: `switch_desktop` to `linux` before you open it, and to `windows` when you are done.
+- A Linux program: `launch` it with `desktop` set to `linux`. All tools then work there, until you launch with `windows`.

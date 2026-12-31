@@ -41,7 +41,7 @@ Names, descriptions and `instructions` are in `tools.rs`, written for a language
 | `scroll` | **x**, **y**, direction, amount, input | text |
 | `key` | **keys**, input | text |
 | `type` | **text**, input | text |
-| `launch` | **command**, args, cwd | picture and text once the desk rests; an error with `note` when the program ended without a window; if `shown` is false, say that no window has come yet, and on Windows that some Store apps (Notepad) take half a minute or don't come while the user has them open |
+| `launch` | **command**, args, cwd, desktop (windows, linux: like `switch_desktop` first) | picture and text once the desk rests; an error with `note` when the program ended without a window; if `shown` is false, say that no window has come yet, and on Windows that some Store apps (Notepad) take half a minute or don't come while the user has them open |
 | `steps` | **steps**: 1 to 20 of `{"do": ...}` with the fields of that tool; `do` is click, mouse_move, drag, scroll, key, type, launch, clipboard_write or wait (`ms`, up to 10000) | one picture at the end |
 | `list_windows` | | the list as JSON text |
 | `clipboard_read` | | the text |
@@ -61,7 +61,7 @@ What the model must learn from descriptions, instructions and answers:
 - An action that was held back is no error: pass on the engine's `notice`.
 - Only the user can turn a desktop on: ask them to open SideDesk from the Start menu.
 
-`steps`: check all of them first, so that a mistake in a later one leaves nothing half done. After each, wait until the desk rests (up to 600 ms). Stop after a `launch` with `shown` false, and at the first that fails (say which, that the later ones weren't done, and add a picture) or is held (say so; **no picture**, because looking would count as the agent having seen what the user did). After 40 s stop with what is done so far; `wait_ms` in each request is what is left of them, so that no step waits longer for the user. A step without an answer after 50 s is told as begun, without a picture, and a last picture is waited for until 54 s: Codex gives up after 60. A cancelled call stops before the next step. Collect hints of steps that changed nothing visibly. If no picture can be had at the end, what was done is still reported as done.
+`steps`: check all of them first, so that a mistake in a later one leaves nothing half done. After each, wait until the desk rests (up to 600 ms), except after a `type` that another step follows. Stop after a `launch` with `shown` false, and at the first that fails (say which, that the later ones weren't done, and add a picture) or is held (say so; **no picture**, because looking would count as the agent having seen what the user did). After 40 s stop with what is done so far; `wait_ms` in each request is what is left of them, so that no step waits longer for the user. A step without an answer after 50 s is told as begun, without a picture, and a last picture is waited for until 54 s: Codex gives up after 60. A cancelled call stops before the next step. Collect hints of steps that changed nothing visibly. If no picture can be had at the end, what was done is still reported as done.
 
 `ask_user` waits up to 50 s, in short calls to the engine so that cancelling works.
 

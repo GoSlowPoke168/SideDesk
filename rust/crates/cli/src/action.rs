@@ -149,6 +149,7 @@ pub fn read(tool: &str, fields: &Json) -> Checked<Action> {
             set("command", Some(fields.words("command")?.into()));
             set("args", fields.text("args")?.map(Value::from));
             set("cwd", fields.text("cwd")?.map(Value::from));
+            set("desktop", fields.one_of("desktop", &["windows", "linux"])?.map(Value::from));
         }
         "clipboard_write" => set("text", Some(fields.text("text")?.ok_or("text is missing for clipboard_write")?.into())),
         "wait" => {

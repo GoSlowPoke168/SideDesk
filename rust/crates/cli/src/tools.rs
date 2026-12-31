@@ -20,7 +20,7 @@ Leave to the user, with ask_user: logins (browsers have a profile of their own w
 desktop at any time; an answer then says what was not done and how to go on.
 
 Only the user can turn a desktop on, in SideDesk from the Start menu. \
-It is a Windows desktop; for a Linux program, call switch_desktop first.";
+It is a Windows desktop; for a Linux program, set desktop to linux in launch.";
 
 pub fn is_tool(name: &str) -> bool {
     list().iter().any(|tool| tool["name"] == name)
@@ -52,7 +52,12 @@ pub fn list() -> Vec<Value> {
         tool(
             "launch",
             "Open a program, file, folder or URL on your desktop. Returns a picture once its window is usable. A program that ends without a window is an error, so run console commands in your own shell.",
-            json!({ "command": command(), "args": args(), "cwd": cwd() }),
+            json!({
+                "command": command(),
+                "args": args(),
+                "cwd": cwd(),
+                "desktop": word(&["windows", "linux"], "linux for a Linux program (WSL), with a Linux command, path or URL. All other tools then work there too, until you launch with windows."),
+            }),
             &["command"],
         ),
         tool(
@@ -76,7 +81,7 @@ pub fn list() -> Vec<Value> {
                         "x": x(), "y": y(), "button": button(), "count": count(), "modifiers": modifiers(),
                         "path": path(), "direction": direction(), "amount": amount(), "keys": keys(),
                         "text": text("For type and clipboard_write."),
-                        "command": command(), "args": args(), "cwd": cwd(),
+                        "command": command(), "args": args(), "cwd": cwd(), "desktop": word(&["windows", "linux"], "For launch: linux for a Linux program."),
                         "ms": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "For something that needs time, such as a page that loads." },
                         "input": word(&["real"], "Only to repeat an action that the program ignored."),
                     },
@@ -164,12 +169,19 @@ pub fn list() -> Vec<Value> {
     ]
 }
 
+/// Claude Code otherwise takes a turn to look for tools before the first call.
+const FROM_THE_START: [&str; 4] = ["launch", "steps", "screenshot", "desktop_stop"];
+
 fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
     let mut schema = json!({ "type": "object", "properties": properties, "additionalProperties": false });
     if !required.is_empty() {
         schema["required"] = json!(required);
     }
-    json!({ "name": name, "description": description, "inputSchema": schema })
+    let mut tool = json!({ "name": name, "description": description, "inputSchema": schema });
+    if FROM_THE_START.contains(&name) {
+        tool["_meta"] = json!({ "anthropic/alwaysLoad": true });
+    }
+    tool
 }
 
 #[cfg(test)]
@@ -179,7 +191,7 @@ mod tests {
     #[test]
     fn the_instructions_fit_and_end_as_agreed() {
         assert!(INSTRUCTIONS.len() < 2048, "{}", INSTRUCTIONS.len());
-        assert!(INSTRUCTIONS.ends_with(" It is a Windows desktop; for a Linux program, call switch_desktop first."));
+        assert!(INSTRUCTIONS.ends_with(" It is a Windows desktop; for a Linux program, set desktop to linux in launch."));
         assert!(!INSTRUCTIONS.contains("  "));
     }
 
@@ -198,7 +210,7 @@ mod tests {
             ("scroll", "x y direction amount input", 2),
             ("key", "keys input", 1),
             ("type", "text input", 1),
-            ("launch", "command args cwd", 1),
+            ("launch", "command args cwd desktop", 1),
             ("steps", "steps", 1),
             ("list_windows", "", 0),
             ("clipboard_read", "", 0),
@@ -211,5 +223,6 @@ mod tests {
         }
         assert_eq!(list().len(), 15);
         assert!(is_tool("steps") && !is_tool("wait"));
+        assert_eq!(list().iter().filter(|tool| tool["_meta"]["anthropic/alwaysLoad"] == true).count(), FROM_THE_START.len());
     }
 }

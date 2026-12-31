@@ -105,6 +105,7 @@ fn a_wrong_call_is_explained_and_not_sent() {
         ("screenshot", json!({"x": 1}), "screenshot has no fields; call it with {}"),
         ("ask_user", json!({"message": " "}), "message is missing: say what the user should do"),
         ("switch_desktop", json!({"to": "mac"}), "to can only be windows or linux"),
+        ("launch", json!({"command": "x", "desktop": "mac"}), "desktop can only be windows or linux"),
         (
             "steps",
             json!({"steps": [{"do": "click", "x": 1, "y": 1}, {"do": "key"}]}),
@@ -200,7 +201,7 @@ fn steps_go_one_after_another_with_one_picture() {
     let ops: Vec<String> = engine.ops().into_iter().filter(|op| op != "settle").collect();
     assert_eq!(ops, ["launch", "click", "mouse_move", "drag", "scroll", "key", "type", "clipboard_write", "screenshot"]);
     let rests: Vec<Json> = engine.asked().into_iter().filter(|asked| is(asked, "settle")).collect();
-    assert_eq!(rests.len(), 8);
+    assert_eq!(rests.len(), 7, "none after typing");
     assert!(rests.iter().all(|rest| rest["most_ms"] == 600));
 }
 
@@ -507,11 +508,41 @@ fn a_desktop_that_is_off_is_the_users_to_turn_on() {
     assert!(server.tool("steps", json!({"steps": [{"do": "key", "keys": "a"}]})).text.contains(off));
     let linux = LinuxEngine::start(&home, "kali");
     let _kali = Engine::usual(&home.linux_pipe("kali"));
-    assert_eq!(server.tool("screenshot", json!({})).text, format!("{off} Linux is on: for a Linux program, call switch_desktop."));
+    assert_eq!(server.tool("screenshot", json!({})).text, format!("{off} Linux is on: for a Linux program, set desktop to linux in launch."));
     let _engine = Engine::usual(&home.pipe);
     let told = server.tool("screenshot", json!({}));
     assert_eq!((told.text.as_str(), told.pictures), ("Screen 1440x900, mouse at 7,8.", 1));
     drop(linux);
+}
+
+#[test]
+fn launch_can_choose_the_desktop() {
+    let home = Home::new();
+    let windows = Engine::usual(&home.pipe);
+    let mut server = home.server("test");
+    let on = |desktop: Value| json!({"command": "app", "desktop": desktop});
+    let told = server.tool("launch", on(json!("linux")));
+    assert!(told.failed && told.text.starts_with("Linux is off, ") && windows.ops().is_empty(), "{}", told.text);
+    let _kali_engine = LinuxEngine::start(&home, "kali");
+    let kali = Engine::usual(&home.linux_pipe("kali"));
+    assert_eq!(server.tool("launch", on(json!("linux"))).pictures, 1);
+    server.tool("launch", on(Value::Null));
+    server.tool("click", json!({"x": 1, "y": 1}));
+    assert_eq!((kali.ops().iter().filter(|op| *op == "launch").count(), windows.ops().len()), (2, 0));
+    assert!(kali.asked().iter().all(|asked| asked.get("desktop").is_none()));
+    server.tool("switch_desktop", json!({"to": "windows"}));
+    let steps = json!({"steps": [{"do": "launch", "command": "app", "desktop": "linux"}, {"do": "key", "keys": "win+d"}]});
+    assert!(server.tool("steps", steps).text.starts_with("All steps are done."));
+    assert_eq!((kali.ops().iter().filter(|op| *op == "launch").count(), windows.ops().len()), (3, 0));
+    // With several on, the one that was chosen stays.
+    let _ubuntu_engine = LinuxEngine::start(&home, "Ubuntu");
+    let _ubuntu = Engine::usual(&home.linux_pipe("ubuntu"));
+    assert!(!server.tool("launch", on(json!("linux"))).failed);
+    let steps = |desktop: &str| json!({"steps": [{"do": "launch", "command": "app", "desktop": desktop}, {"do": "key", "keys": "win+d"}]});
+    assert!(server.tool("steps", steps("windows")).text.starts_with("No step was done, because of step 2: win+d "));
+    server.tool("launch", on(json!("windows")));
+    assert!(windows.ops().contains(&"launch".into()));
+    assert!(server.tool("launch", on(json!("linux"))).text.starts_with("More than one Linux is on: "));
 }
 
 #[test]
