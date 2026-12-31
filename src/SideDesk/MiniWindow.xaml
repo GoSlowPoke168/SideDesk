@@ -1,0 +1,37 @@
+<Window x:Class="SideDesk.MiniWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:live="using:SideDesk.Live"
+        xmlns:local="using:SideDesk"
+        Title="SideDesk pop-out">
+  <Window.SystemBackdrop>
+    <MicaBackdrop />
+  </Window.SystemBackdrop>
+  <Grid x:Name="Root">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="40" />
+      <RowDefinition />
+    </Grid.RowDefinitions>
+    <Grid x:Name="Bar" Background="Transparent" Padding="14,0,4,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <local:StateDot x:Name="Dot" Margin="0,0,10,0" />
+      <local:AgentMark x:Name="Mark" Grid.Column="1" Margin="0,0,10,0" />
+      <TextBlock x:Name="Action" Grid.Column="2" Style="{StaticResource SecondaryCaption}" TextLineBounds="Tight" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      <StackPanel x:Name="Buttons" Grid.Column="3" Orientation="Horizontal">
+        <Button Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0" Click="OnOpen" AutomationProperties.Name="Put back in SideDesk" ToolTipService.ToolTip="Put back in SideDesk" ToolTipService.Placement="Top">
+          <FontIcon Glyph="&#xE944;" FontSize="14" />
+        </Button>
+        <Button Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0" Click="OnClose" AutomationProperties.Name="Close pop-out" ToolTipService.ToolTip="Close pop-out" ToolTipService.Placement="Top">
+          <FontIcon Glyph="&#xE711;" FontSize="14" />
+        </Button>
+      </StackPanel>
+    </Grid>
+    <live:LiveView x:Name="Live" Grid.Row="1" AutomationProperties.Name="Live picture. Click to put it back in SideDesk." PointerPressed="OnPressed" PointerMoved="OnMoved" PointerReleased="OnReleased" />
+    <TextBlock x:Name="Nobody" Grid.Row="1" Style="{StaticResource SecondaryCaption}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+  </Grid>
+</Window>

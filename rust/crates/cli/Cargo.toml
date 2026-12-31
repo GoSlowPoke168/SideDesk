@@ -1,0 +1,21 @@
+[package]
+name = "sidedesk-cli"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+sidedesk-win.workspace = true
+sidedesk-shared.workspace = true
+serde_json.workspace = true
+serde_core.workspace = true
+base64.workspace = true
+
+[lib]
+name = "sidedesk_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "SideDeskCli"
+path = "src/main.rs"

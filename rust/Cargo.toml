@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/win", "crates/shared", "crates/engine", "crates/cli"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license-file = "../LICENSE"
+publish = false
+
+[workspace.dependencies]
+sidedesk-win = { path = "crates/win" }
+sidedesk-shared = { path = "crates/shared" }
+windows = "0.101"
+windows-core = "0.101"
+# preserve_order and arbitrary_precision: a tool's settings file is written back with its order and numbers as they were.
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
+serde_core = "1"
+base64 = "0.23"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+# Not "abort": held keys and buttons are let go, and turns given back, while a panic unwinds.
+panic = "unwind"

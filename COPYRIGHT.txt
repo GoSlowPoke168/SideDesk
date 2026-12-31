@@ -1,0 +1,34 @@
+SideDesk
+Copyright (C) 2026 GoSlowPoke168
+https://github.com/GoSlowPoke168/SideDesk
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program; if not, see <https://www.gnu.org/licenses>.
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it
+with the Windows App SDK (or a modified version of that library), containing
+parts covered by the terms of the Microsoft Software License Terms for the
+Windows App SDK, the licensors of this Program grant you additional permission
+to convey the resulting work.
+
+Additional term under GNU GPL version 3 section 7(b)
+
+Copies of this Program and works based on it must preserve this author
+attribution in that material and in the Appropriate Legal Notices displayed by
+works containing it:
+
+    Based on SideDesk by GoSlowPoke168, https://github.com/GoSlowPoke168/SideDesk
+
+The parts made by others are listed in THIRD-PARTY-NOTICES.txt with their own
+licenses.

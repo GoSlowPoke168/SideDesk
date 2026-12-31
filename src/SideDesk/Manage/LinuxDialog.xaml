@@ -1,0 +1,34 @@
+<ContentDialog
+    x:Class="SideDesk.Manage.LinuxDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Add Linux"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    PrimaryButtonClick="OnPrimary"
+    Closing="OnClosing">
+  <StackPanel Width="440" HorizontalAlignment="Left">
+    <TextBlock x:Name="Intro" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="It gets its own place on Home, next to Windows, with desktops for you and your agents. Turning it on needs no password." TextWrapping="Wrap" />
+
+    <Border x:Name="Card" Margin="0,16,0,0" Padding="16,12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource ControlCornerRadius}">
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="Heading" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock x:Name="Words" AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryCaption}" TextWrapping="Wrap" />
+        </StackPanel>
+        <ComboBox x:Name="Choice" Grid.Column="1" MinWidth="160" Height="32" VerticalAlignment="Center" AutomationProperties.Name="Which Linux" DisplayMemberPath="Title" SelectionChanged="OnChoice" Visibility="Collapsed" />
+        <ProgressRing x:Name="Ring" Grid.Column="1" Width="20" Height="20" MinWidth="0" MinHeight="0" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <StackPanel x:Name="CommandArea" Margin="0,16,0,0" Visibility="Collapsed">
+      <TextBlock Style="{StaticResource SecondaryCaption}" Text="SideDesk will run this in your Linux:" />
+      <TextBox x:Name="Command" Margin="0,8,0,0" Padding="12,10" AutomationProperties.Name="Command that SideDesk will run" FontFamily="Cascadia Mono, Consolas" FontSize="12" IsReadOnly="True" IsSpellCheckEnabled="False" TextWrapping="Wrap" />
+    </StackPanel>
+    <InfoBar x:Name="Problem" Margin="0,16,0,0" IsClosable="False" IsOpen="True" Severity="Error" Visibility="Collapsed" />
+  </StackPanel>
+</ContentDialog>

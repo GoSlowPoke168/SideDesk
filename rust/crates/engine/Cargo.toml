@@ -1,0 +1,22 @@
+[package]
+name = "sidedesk-engine"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+sidedesk-win.workspace = true
+sidedesk-shared.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+windows-core.workspace = true
+# The display server sends clipboards with Unicode only packed.
+miniz_oxide = "0.9"
+
+[[bin]]
+name = "SideDeskEngine"
+path = "src/main.rs"
+
+[build-dependencies]
+embed-resource = "3"

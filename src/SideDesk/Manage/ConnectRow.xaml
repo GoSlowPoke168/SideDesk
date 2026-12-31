@@ -1,0 +1,30 @@
+<UserControl
+    x:Class="SideDesk.Manage.ConnectRow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+  <Border x:Name="Line" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+    <Grid MinHeight="60" Padding="16,10,12,10" ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <ContentPresenter x:Name="Logo" />
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock x:Name="ToolName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <FontIcon x:Name="Check" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Glyph="&#xE73E;" />
+          <TextBlock x:Name="State" AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryCaption}" />
+        </StackPanel>
+        <TextBlock x:Name="Problem" Margin="0,2,0,0" AutomationProperties.LiveSetting="Assertive" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Visibility="Collapsed" />
+      </StackPanel>
+      <Button x:Name="Button" Grid.Column="2" Width="104" Height="32" Padding="0" VerticalAlignment="Center" Click="OnButton">
+        <Grid>
+          <TextBlock x:Name="ButtonWord" TextLineBounds="Tight" VerticalAlignment="Center" />
+          <ProgressRing x:Name="Ring" Width="16" Height="16" MinWidth="0" MinHeight="0" IsActive="False" />
+        </Grid>
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

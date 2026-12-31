@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+shots/
+test/
+*.user
+.vs/
+publish/
+docs/plans/
+target/

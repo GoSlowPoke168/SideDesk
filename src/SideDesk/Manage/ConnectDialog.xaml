@@ -1,0 +1,26 @@
+<ContentDialog
+    x:Class="SideDesk.Manage.ConnectDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Connect your AI tools"
+    CloseButtonText="Done"
+    DefaultButton="None">
+  <!-- The bar gets the dialog's own margin, so it never lies over the content. -->
+  <ScrollViewer x:Name="Body" Margin="0,0,-20,0" Padding="0,0,20,0" VerticalScrollBarVisibility="Auto">
+    <StackPanel Width="440">
+      <TextBlock x:Name="Intro" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="A connected tool can open and click apps on a desktop of its own while you keep using yours." TextWrapping="Wrap" />
+      <Border x:Name="Card" Margin="0,16,0,0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource ControlCornerRadius}">
+        <StackPanel x:Name="Rows" AutomationProperties.Name="AI tools on this PC" />
+      </Border>
+      <TextBlock x:Name="RestartNote" Margin="0,8,0,0" Style="{StaticResource SecondaryCaption}" Text="A tool that's open now notices the change after you restart it." TextWrapping="Wrap" />
+
+      <Expander x:Name="Other" Margin="0,16,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Header="Any other tool">
+        <StackPanel>
+          <TextBlock Text="SideDesk works with every tool that supports MCP servers. Add this to the tool's settings:" TextWrapping="Wrap" />
+          <TextBox x:Name="Setup" Margin="0,12,0,0" Padding="12,10" AcceptsReturn="True" AutomationProperties.Name="Settings to add" FontFamily="Cascadia Mono, Consolas" FontSize="12" IsReadOnly="True" IsSpellCheckEnabled="False" ScrollViewer.HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" />
+          <Button x:Name="Copy" Margin="0,12,0,0" MinWidth="104" Height="32" Click="OnCopy" Content="Copy" ContentTemplate="{StaticResource ButtonLabel}" />
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</ContentDialog>

@@ -1,0 +1,64 @@
+The plug icon in src/SideDesk/MainWindow.xaml is "Plug Connected" from Fluent UI System Icons
+(https://github.com/microsoft/fluentui-system-icons):
+
+MIT License
+
+Copyright (c) 2020 Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+
+SideDeskEngine.exe and SideDeskCli.exe contain these Rust libraries, all used under the MIT license above, each with its own copyright line:
+
+adler2 (https://github.com/oyvindln/adler2): Copyright (C) Jonas Schievink
+base64 (https://github.com/marshallpierce/rust-base64): Copyright (c) 2025 Alice Maz, Marshall Pierce
+equivalent (https://github.com/indexmap-rs/equivalent): Copyright (c) 2016--2023
+hashbrown (https://github.com/rust-lang/hashbrown): Copyright (c) 2016 Amanieu d'Antras
+indexmap (https://github.com/indexmap-rs/indexmap): Copyright (c) 2016--2017
+itoa (https://github.com/dtolnay/itoa)
+memchr (https://github.com/BurntSushi/memchr): Copyright (c) 2015 Andrew Gallant
+miniz_oxide (https://github.com/Frommi/miniz_oxide): Copyright (c) 2017 Frommi, Copyright (c) 2017-2024 oyvindln, Copyright 2013-2014 RAD Game Tools and Valve Software, Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+serde_core (https://github.com/serde-rs/serde)
+serde_json (https://github.com/serde-rs/json)
+windows, windows-core and the other windows-* libraries (https://github.com/microsoft/windows-rs): Copyright (c) Microsoft Corporation.
+zmij (https://github.com/dtolnay/zmij)
+The Rust standard library (https://github.com/rust-lang/rust): Copyright (c) The Rust Project Contributors
+
+foldhash (https://github.com/orlp/foldhash) has its own license:
+
+Copyright (c) 2024 Orson Peters
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use of
+this software.
+
+Permission is granted to anyone to use this software for any purpose, including
+commercial applications, and to alter it and redistribute it freely, subject to
+the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim
+    that you wrote the original software. If you use this software in a product,
+    an acknowledgment in the product documentation would be appreciated but is
+    not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+    misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.

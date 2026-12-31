@@ -1,0 +1,182 @@
+<Window x:Class="SideDesk.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:SideDesk"
+        xmlns:live="using:SideDesk.Live"
+        Title="SideDesk">
+  <Window.SystemBackdrop>
+    <MicaBackdrop />
+  </Window.SystemBackdrop>
+  <Grid x:Name="Root" KeyboardAcceleratorPlacementMode="Hidden">
+    <Grid.KeyboardAccelerators>
+      <KeyboardAccelerator Key="Home" Modifiers="Control,Menu" Invoked="OnHandBackKeys" />
+    </Grid.KeyboardAccelerators>
+    <Grid.RowDefinitions>
+      <RowDefinition x:Name="TitleHeight" Height="48" />
+      <RowDefinition />
+    </Grid.RowDefinitions>
+
+    <Grid x:Name="TitleRow" Background="Transparent">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition x:Name="CaptionColumn" Width="138" />
+      </Grid.ColumnDefinitions>
+      <TabView x:Name="Tabs" Grid.ColumnSpan="2" VerticalAlignment="Bottom" IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False"
+               AllowDropTabs="False" TabWidthMode="SizeToContent" TabCloseRequested="OnTabClose" SelectionChanged="OnTabSelected" AutomationProperties.Name="Desktops">
+        <TabView.Resources>
+          <x:Double x:Key="TabViewItemMinHeight">48</x:Double>
+          <Thickness x:Key="TabViewHeaderPadding">8,0,0,0</Thickness>
+          <Thickness x:Key="TabViewItemLeftScrollButtonContainerPadding">8,0,3,12</Thickness>
+          <Thickness x:Key="TabViewItemRightScrollButtonContainerPadding">3,0,8,12</Thickness>
+          <SolidColorBrush x:Key="TabViewBorderBrush" Color="Transparent" />
+        </TabView.Resources>
+        <TabView.TabItems>
+          <TabViewItem x:Name="HomeTab" IsClosable="False" AutomationProperties.Name="Home">
+            <TabViewItem.Header>
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,0,6,0">
+                <Canvas Width="18" Height="20" VerticalAlignment="Center">
+                  <Rectangle Canvas.Left="1" Canvas.Top="3" Width="11.7" Height="9.7" RadiusX="2" RadiusY="2" StrokeThickness="1.4" Stroke="{ThemeResource TextFillColorSecondaryBrush}" />
+                  <Rectangle Canvas.Left="6" Canvas.Top="8" Width="11" Height="9" RadiusX="1.5" RadiusY="1.5" Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                </Canvas>
+                <TextBlock Text="Home" TextLineBounds="Tight" VerticalAlignment="Center" />
+              </StackPanel>
+            </TabViewItem.Header>
+          </TabViewItem>
+        </TabView.TabItems>
+        <TabView.TabStripFooter>
+          <Button x:Name="NewButton" Style="{StaticResource SubtleButtonStyle}" Height="32" Padding="10,0" Margin="4,0,8,0" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="New">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE710;" FontSize="14" />
+              <TextBlock Text="New" TextLineBounds="Tight" VerticalAlignment="Center" />
+              <FontIcon Glyph="&#xE70D;" FontSize="10" />
+            </StackPanel>
+            <Button.Flyout>
+              <!-- Its own window, because the live pictures lie over everything in this one. -->
+              <MenuFlyout ShouldConstrainToRootBounds="False" Placement="BottomEdgeAlignedLeft" Opening="OnNewMenu" />
+            </Button.Flyout>
+          </Button>
+        </TabView.TabStripFooter>
+      </TabView>
+      <StackPanel x:Name="ToolArea" Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="0,0,8,0" VerticalAlignment="Center">
+        <Button x:Name="UpdateButton" AutomationProperties.Name="Update SideDesk" Height="32" Padding="10,0" Click="OnUpdate" Visibility="Collapsed">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon Glyph="&#xE896;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            <TextBlock Text="Update" TextLineBounds="Tight" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="ConnectButton" Style="{StaticResource SubtleButtonStyle}" Height="32" Padding="8,0" Click="OnConnect">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <!-- Fluent UI System Icons: plug connected. The Windows icon font has no plug. -->
+            <PathIcon Width="20" Height="20" Data="F1 M17.8536 2.85355C18.0488 2.65829 18.0488 2.34171 17.8536 2.14645C17.6583 1.95118 17.3417 1.95118 17.1464 2.14645L14.4781 4.81475C12.8949 3.57957 10.6024 3.69014 9.14607 5.14646L8.84607 5.44646C8.26421 6.02832 8.26421 6.97171 8.84607 7.55357L12.4461 11.1536C13.0279 11.7354 13.9713 11.7354 14.5532 11.1536L14.8532 10.8536C16.3094 9.39737 16.42 7.10518 15.1852 5.52191L17.8536 2.85355ZM13.8461 10.4465C13.6547 10.6378 13.3445 10.6378 13.1532 10.4465L9.55318 6.84646C9.36184 6.65513 9.36184 6.34491 9.55318 6.15357L9.85318 5.85357C11.0386 4.66812 12.9606 4.66812 14.1461 5.85357C15.3315 7.03902 15.3315 8.96101 14.1461 10.1465L13.8461 10.4465ZM7.55393 8.84643C6.97207 8.26457 6.02869 8.26457 5.44682 8.84643L5.14683 9.14643C3.69063 10.6026 3.57995 12.8948 4.8148 14.4781L2.14645 17.1464C1.95118 17.3417 1.95118 17.6583 2.14645 17.8536C2.34171 18.0488 2.65829 18.0488 2.85355 17.8536L5.52186 15.1852C7.10515 16.4204 9.39761 16.3099 10.8539 14.8535L11.1539 14.5535C11.7358 13.9717 11.7358 13.0283 11.1539 12.4464L7.55393 8.84643ZM6.15393 9.55354C6.34527 9.3622 6.65549 9.3622 6.84682 9.55354L10.4468 13.1535C10.6382 13.3449 10.6382 13.6551 10.4468 13.8464L10.1468 14.1464C8.96137 15.3319 7.03938 15.3319 5.85393 14.1464C4.66848 12.961 4.66848 11.039 5.85393 9.85354L6.15393 9.55354Z" />
+            <TextBlock x:Name="ConnectWord" Text="Connect your AI tools" TextLineBounds="Tight" VerticalAlignment="Center" Visibility="Collapsed" />
+            <StackPanel x:Name="Connected" Orientation="Horizontal" Spacing="6" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="SettingsButton" Style="{StaticResource SubtleButtonStyle}" Width="36" Height="32" Padding="0" AutomationProperties.Name="Settings" ToolTipService.ToolTip="Settings">
+          <FontIcon Glyph="&#xE713;" FontSize="16" />
+          <Button.Flyout>
+            <Flyout ShouldConstrainToRootBounds="False" Placement="BottomEdgeAlignedRight">
+              <StackPanel Width="288" Spacing="20">
+                <StackPanel x:Name="SignInArea" Visibility="Collapsed">
+                  <RadioButtons x:Name="SignInWith" Header="Sign in to Windows with" SelectionChanged="OnSignIn">
+                    <x:String>Windows password</x:String>
+                    <x:String>Windows Hello</x:String>
+                  </RadioButtons>
+                  <TextBlock x:Name="SignInNote" Margin="0,4,0,0" Style="{StaticResource SecondaryCaption}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel>
+                  <RadioButtons x:Name="Quality" Header="Picture quality" SelectionChanged="OnQuality">
+                    <x:String>Sharp</x:String>
+                    <x:String>Standard</x:String>
+                  </RadioButtons>
+                  <TextBlock x:Name="QualityNote" Margin="0,4,0,0" Style="{StaticResource SecondaryCaption}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel>
+                  <RadioButtons x:Name="Closing" Header="When you close the window" SelectionChanged="OnClosing">
+                    <x:String>Keep SideDesk in the system tray</x:String>
+                    <x:String>Quit SideDesk</x:String>
+                  </RadioButtons>
+                  <TextBlock x:Name="ClosingNote" Margin="0,4,0,0" Style="{StaticResource SecondaryCaption}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="Updates" />
+                  <CheckBox x:Name="CheckUpdates" Margin="0,8,0,0" Content="Look for updates once a day" Click="OnCheckUpdates" />
+                  <TextBlock x:Name="UpdateNote" Margin="0,4,0,0" Style="{StaticResource SecondaryCaption}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,0">
+                    <HyperlinkButton x:Name="CheckNow" Padding="0" BorderThickness="0" Content="Check now" Click="OnCheckNow" />
+                    <HyperlinkButton Padding="0" BorderThickness="0" Content="What's new" Click="OnNews" />
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Grid x:Name="Work" Grid.Row="1" Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition x:Name="HeadHeight" Height="56" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <Border x:Name="FullBack" Grid.RowSpan="4" Background="Black" Visibility="Collapsed" />
+      <Grid x:Name="Head" Padding="16,0,12,0" ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="Headline" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="Detail" Style="{StaticResource SecondaryCaption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ToggleButton x:Name="HistoryButton" Width="40" Height="32" Padding="0" ToolTipService.ToolTip="History" Click="OnHistory" AutomationProperties.Name="History" ToolTipService.Placement="Top">
+            <FontIcon Glyph="&#xE81C;" FontSize="16" />
+          </ToggleButton>
+          <Button x:Name="PopOutButton" Width="40" Height="32" Padding="0" ToolTipService.ToolTip="Pop out" Click="OnPopOut" AutomationProperties.Name="Pop out" ToolTipService.Placement="Top">
+            <FontIcon Glyph="&#xE8A7;" FontSize="16" />
+          </Button>
+          <Button x:Name="FullButton" Width="40" Height="32" Padding="0" ToolTipService.ToolTip="Full screen" Click="OnFull" AutomationProperties.Name="Full screen" ToolTipService.Placement="Top">
+            <FontIcon Glyph="&#xE740;" FontSize="16" />
+          </Button>
+          <Grid x:Name="StopArea" Background="Transparent" ToolTipService.Placement="Top">
+            <Button x:Name="StopButton" Height="32" Click="OnStop">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon x:Name="StopIcon" Glyph="&#xEE95;" FontSize="14" />
+                <TextBlock x:Name="StopWord" Text="Stop" TextLineBounds="Tight" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Button x:Name="Primary" Style="{StaticResource AccentButtonStyle}" Height="32" MinWidth="104" Click="OnPrimary" FontWeight="SemiBold" ContentTemplate="{StaticResource ButtonLabel}" />
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Grid.Row="1" Margin="12,0" Spacing="8">
+        <InfoBar x:Name="HelpBar" Severity="Warning" CloseButtonClick="OnDismissHelp" Margin="0,0,0,8" />
+        <InfoBar x:Name="NoticeBar" CloseButtonClick="OnCloseNotice" Margin="0,0,0,8" />
+      </StackPanel>
+
+      <Grid x:Name="PictureArea" Grid.Row="2" Margin="12,0,12,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="TypingBox" Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" IsTabStop="False"
+                 IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" AutomationProperties.AccessibilityView="Raw" />
+        <live:LiveView x:Name="Live" AutomationProperties.Name="Live picture" />
+        <Border x:Name="HistoryArea" Grid.Column="1" Margin="12,0,0,0" Visibility="Collapsed" />
+      </Grid>
+
+      <Border x:Name="WindowsArea" Grid.Row="3">
+        <local:WindowBar x:Name="Windows" Height="32" Margin="12,0,12,12" Visibility="Collapsed" AutomationProperties.Name="Open windows" />
+      </Border>
+    </Grid>
+
+    <Grid x:Name="HomeArea" Grid.Row="1" Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" />
+  </Grid>
+</Window>

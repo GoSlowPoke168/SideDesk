@@ -1,0 +1,51 @@
+<UserControl
+    x:Class="SideDesk.Manage.HistoryPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:SideDesk.Core"
+    xmlns:local="using:SideDesk.Manage"
+    Width="264">
+  <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource ControlCornerRadius}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition />
+    </Grid.RowDefinitions>
+    <TextBlock x:Name="Heading" Margin="16,14,16,10" AutomationProperties.HeadingLevel="Level2" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+    <TextBlock x:Name="Message" Grid.Row="1" Margin="16,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyTextBlockStyle}" />
+    <ListView
+        x:Name="List"
+        Grid.Row="1"
+        Padding="0,0,0,2"
+        AutomationProperties.LabeledBy="{x:Bind Heading}"
+        ContainerContentChanging="OnContainer"
+        ItemsSource="{x:Bind Lines}"
+        SelectionMode="None">
+      <ListView.Resources>
+        <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="Transparent" />
+      </ListView.Resources>
+      <ListView.ItemContainerStyle>
+        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+          <Setter Property="MinHeight" Value="0" />
+          <Setter Property="Padding" Value="16,0,16,12" />
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="core:HistoryEntry">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="58" />
+              <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind local:HistoryPane.Time(At)}" Typography.NumeralAlignment="Tabular" />
+            <StackPanel Grid.Column="1">
+              <TextBlock TextWrapping="Wrap"><Run FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="{x:Bind local:HistoryPane.Who(ByUser)}" /><Run Text="{x:Bind local:HistoryPane.What(Text, ByUser)}" /></TextBlock>
+              <TextBlock Margin="0,2,0,0" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Didn't work" Visibility="{x:Bind Failed}" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+  </Grid>
+</UserControl>
